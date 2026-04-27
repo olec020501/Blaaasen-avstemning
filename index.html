@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<title>Korps Avstemning</title>
+<style>
+body { font-family: Arial; text-align: center; padding: 30px; }
+.song { border: 1px solid #ccc; padding: 20px; margin: 20px; cursor: pointer; font-size: 22px; }
+.song:hover { background: #f0f0f0; }
+</style>
+</head>
+<body>
+
+<h1>🎺 Hvilken sang liker du best?</h1>
+
+<div id="songA" class="song"></div>
+<div id="songB" class="song"></div>
+
+<h2>🏆 Resultater</h2>
+<div id="results"></div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+// 🔥 LIM INN DIN FIREBASE CONFIG HER
+var firebaseConfig = {
+  apiKey: "DIN_API_KEY",
+  authDomain: "DIN_APP.firebaseapp.com",
+  databaseURL: "https://DIN_APP-default-rtdb.firebaseio.com",
+  projectId: "DIN_APP",
+};
+
+firebase.initializeApp(firebaseConfig);
+var db = firebase.database();
+
+// 🎵 SANGER
+let songs = [
+"Gitchie Gitchie Goo",
+"Cantina band",
+"Holmenkollen",
+"Runaway baby",
+"Den du veit",
+"Gikk en tur på stien",
+"Kr prins olav",
+"76 trombones",
+"GAMMEL JEGERMARSJ SWING",
+"My heart will go on",
+"Bare necessities",
+"Holdin out for a hero",
+"Feel this moment",
+"Cruel angel",
+"We're all in this",
+"Im still standing",
+"Never gonna give you up",
+"Olsen banden",
+"Swinging",
+"Langemann",
+"Bruremarsj",
+"toxic",
+"party rock",
+"thomas toget",
+"surfebrett",
+"kung fu fighting",
+"Mah na Mah na",
+"Kylling dansen",
+"Thriller",
+"take on me",
+"Hjalmar",
+"månemannen",
+"life is a highway",
+"dont stop me now",
+"hey baby",
+"øltønne polka",
+"møkkamann",
+"Hercules",
+"instrumentalist",
+"the incredibles",
+"tequila",
+"dixie",
+"Kpt sabeltanns bursdagssang"
+];
+
+// tilfeldig 2 sanger
+function getTwoSongs() {
+  let a = Math.floor(Math.random() * songs.length);
+  let b;
+  do {
+    b = Math.floor(Math.random() * songs.length);
+  } while (a === b);
+  return [songs[a], songs[b]];
+}
+
+// vis matchup
+function showMatchup() {
+  let [a, b] = getTwoSongs();
+
+  document.getElementById("songA").innerText = a;
+  document.getElementById("songB").innerText = b;
+
+  document.getElementById("songA").onclick = () => vote(a);
+  document.getElementById("songB").onclick = () => vote(b);
+}
+
+// stem
+function vote(song) {
+  let ref = db.ref("votes/" + song);
+  ref.transaction(v => (v || 0) + 1);
+  showMatchup();
+}
+
+// vis resultater
+function loadResults() {
+  db.ref("votes").on("value", snapshot => {
+    let data = snapshot.val() || {};
+    let sorted = Object.entries(data).sort((a,b)=>b[1]-a[1]);
+
+    let html = "";
+    sorted.forEach(([song, votes]) => {
+      html += `<div>${song}: ${votes}</div>`;
+    });
+
+    document.getElementById("results").innerHTML = html;
+  });
+}
+
+showMatchup();
+loadResults();
+</script>
+
+</body>
+</html>
